@@ -181,11 +181,11 @@ jobs:
           )
 
           for option in "${options[@]}"; do
-            sed -i \\
-              -e "/^CONFIG_${option}=/d" \\
-              -e "/^# CONFIG_${option} is not set$/d" \\
+            sed -i \
+              -e "/^CONFIG_${option}=/d" \
+              -e "/^# CONFIG_${option} is not set$/d" \
               "$config_file"
-            printf 'CONFIG_%s=y\\n' "$option" >> "$config_file"
+            printf 'CONFIG_%s=y\n' "$option" >> "$config_file"
           done
 
           echo 'Final VMware SVGA kernel config entries:'
