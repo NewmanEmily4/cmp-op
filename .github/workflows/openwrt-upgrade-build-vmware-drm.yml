@@ -188,9 +188,23 @@ jobs:
             printf 'CONFIG_%s=y\n' "$option" >> "$config_file"
           done
 
+          # Avoid an interactive Kconfig prompt for this new vmwgfx option.
+          # Its default is N; explicitly record that choice for CI builds.
+          disabled_options=(DRM_VMWGFX_MKSSTATS)
+          for option in "${disabled_options[@]}"; do
+            sed -i \
+              -e "/^CONFIG_${option}=/d" \
+              -e "/^# CONFIG_${option} is not set$/d" \
+              "$config_file"
+            printf '# CONFIG_%s is not set\n' "$option" >> "$config_file"
+          done
+
           echo 'Final VMware SVGA kernel config entries:'
           for option in "${options[@]}"; do
             grep -Fx "CONFIG_${option}=y" "$config_file"
+          done
+          for option in "${disabled_options[@]}"; do
+            grep -Fx "# CONFIG_${option} is not set" "$config_file"
           done
 
           {
@@ -201,6 +215,9 @@ jobs:
             echo 'Enabled:'
             for option in "${options[@]}"; do
               echo "- \`CONFIG_${option}=y\`"
+            done
+            for option in "${disabled_options[@]}"; do
+              echo "- \`# CONFIG_${option} is not set\` (disabled to prevent an interactive Kconfig prompt)"
             done
           } >> "$GITHUB_STEP_SUMMARY"
 
